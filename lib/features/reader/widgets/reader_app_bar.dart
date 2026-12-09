@@ -11,6 +11,7 @@ class ReaderAppBar extends StatelessWidget {
   final VoidCallback onSaveAnnotations;
   final VoidCallback onStartSearch;
   final VoidCallback onOpenInsights;
+  final VoidCallback onSharePdf;
 
   const ReaderAppBar({
     super.key,
@@ -21,6 +22,7 @@ class ReaderAppBar extends StatelessWidget {
     required this.onSaveAnnotations,
     required this.onStartSearch,
     required this.onOpenInsights,
+    required this.onSharePdf,
   });
 
   @override
@@ -101,12 +103,24 @@ class ReaderAppBar extends StatelessWidget {
                   ],
                 ),
               ),
+              PopupMenuItem(
+                value: 3,
+                child: Row(
+                  children: [
+                    Icon(Icons.share_outlined, color: cs.onSurface),
+                    const SizedBox(width: 12),
+                    const Text('Share PDF'),
+                  ],
+                ),
+              ),
             ],
             onSelected: (value) {
               if (value == 1) {
                 onStartSearch();
               } else if (value == 2) {
                 onOpenInsights();
+              } else if (value == 3) {
+                onSharePdf();
               }
             },
           ),

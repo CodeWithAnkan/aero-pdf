@@ -10,6 +10,7 @@ import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:syncfusion_flutter_core/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/db/isar_service.dart';
 import '../../core/models/book.dart';
@@ -331,16 +332,29 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   }
 
   void _onSearchChanged(String query) {
-    if (query.isEmpty) {
-      _searchResult?.clear();
-      setState(() => _searchResult = null);
+    final previousResult = _searchResult;
+    _searchResult = null;
+    previousResult?.clear();
+
+    final searchQuery = query.trim();
+    if (searchQuery.isEmpty) {
+      setState(() {});
       return;
     }
-    final result = _pdfController.searchText(query);
+    final result = _pdfController.searchText(searchQuery);
+    _searchResult = result;
     result.addListener(() {
-      if (mounted) setState(() => _searchResult = result);
+      if (mounted && identical(_searchResult, result)) {
+        setState(() {});
+      }
     });
-    setState(() => _searchResult = result);
+    setState(() {});
+  }
+
+  void _sharePdf() {
+    final book = _book;
+    if (book == null) return;
+    Share.shareXFiles([XFile(book.filePath)], text: book.title);
   }
 
   void _closeSearch() {
@@ -651,6 +665,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               onSaveAnnotations: _saveAnnotations,
               onStartSearch: _startSearch,
               onOpenInsights: _openInsightsPanel,
+              onSharePdf: _sharePdf,
             ),
           ),
 
